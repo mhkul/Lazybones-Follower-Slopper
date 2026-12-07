@@ -127,6 +127,13 @@ def run(plan_path):
         if result is None:model=Nif(prior);return dict(required=False,passed=False,runtimeVerified=False)
         return result
     physics_proof = dict(required=False)
+    if physics and physics[0]['xml'] not in sources:
+        # The called SMP XML is missing or unresolved in the selected view.
+        # Attaching physics needs its exact bytes, so keep the exported head
+        # (hair without SMP physics) and say so, instead of failing the build.
+        warnings.append(finding('head-quality','head-physics','SMP hair physics not attached; called XML is unavailable: '+physics[0]['xml']))
+        physics_proof = dict(required=True,passed=False,runtimeVerified=False)
+        physics = []
     if physics:
         ref=physics[0]['xml'];raw=owned(output/'assets'/sources[ref]['reference']).read_bytes()
         if hashlib.sha256(raw).hexdigest().upper()!=sources[ref]['sha256']:raise HostProtectionError('Staged SMP XML changed')
